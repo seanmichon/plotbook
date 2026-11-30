@@ -1,15 +1,15 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Plotbook</title>
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Plotbook</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1A1A1A">
+<link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Professional lighting and studio schematics.">
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+</head><body>
 <style>
 :root{
   --bg:#ECEEF2; --panel:#FFFFFF; --panel-2:#F5F6F8; --line:#D9DDE4; --line-2:#E7EAEF;
@@ -2539,6 +2539,17 @@ function newProject(name='Untitled shoot'){
 
 /* ---------- persistence ---------- */
 /* don't promise storage: test it, and say plainly what came back */
+/* Browsers may evict a site's data when a disk runs low unless it is marked persistent.
+   Reading the flag never prompts; asking for it is left to a click in the check panel. */
+async function storageRead(){
+  try{S.persisted=navigator.storage?.persisted?await navigator.storage.persisted():null;}catch(_){S.persisted=null;}
+  try{const e=navigator.storage?.estimate?await navigator.storage.estimate():null;S.usage=e?e.usage:null;}catch(_){S.usage=null;}
+}
+async function storageAsk(){
+  try{if(navigator.storage?.persist){S.persisted=await navigator.storage.persist();}}catch(_){}
+  await storageRead();
+}
+const fmtBytes=n=>n==null?'':n<1048576?`${Math.max(1,Math.round(n/1024))} KB`:`${(n/1048576).toFixed(n<10485760?1:0)} MB`;
 function storageProbe(){
   S.probe={write:false,persist:null};
   try{
@@ -2555,15 +2566,21 @@ function browserCheck(){
     ${row('Saving your work here',pr.write?'ok':'bad',pr.write?'This browser is letting Plotbook write.':'This browser won\u2019t let Plotbook store anything. Nothing will survive closing the tab.')}
     ${row('Still here after a reload',pr.persist===true?'ok':pr.persist===false?'bad':'unk',
       pr.persist===true?'Work from an earlier visit was found, so it\u2019s sticking.'
-      :'Reload this page, then open this check again. If it still says this, the browser is throwing your work away between visits \u2014 keep a copy with Copy project as text.')}
+      :'Reload this page, then open this check again. If it still says this, the browser is throwing your work away between visits \u2014 keep a copy with Export \u203a Save backup folder.')}
     ${row('Saving files to your computer',dl?'ok':'bad',hosted?'Files save straight to your downloads folder.':dl?'Downloads are allowed here.':'This page is only allowed to save files for people inside its organization.')}
+    ${row('Protected from being cleared out',S.persisted===true?'ok':S.persisted===false?'unk':'unk',
+      S.persisted===true?`Your browser has marked this work as persistent${S.usage?` \u2014 ${fmtBytes(S.usage)} stored.`:'.'} It won\u2019t be dropped to free up space.`
+      :`A browser can drop a site\u2019s data when the disk runs low.${S.usage?` ${fmtBytes(S.usage)} stored here.`:''} <button class="btn sm" type="button" data-persist style="margin-top:8px">Ask my browser to keep it</button>`)}
     ${hosted?'':'<p class="muted" style="font-size:12.5px;margin:14px 0 0">A copy of Plotbook saved on your own computer has none of these limits. Ask whoever sent you the link for the standalone file.</p>'}
     </div><footer><span class="spacer"></span><button class="btn pri" type="button" data-x>Done</button></footer></div>`;
   const d=dialog(h);
-  d.onclick=e=>{if(e.target===d||e.target.closest('[data-x]'))d.close();};
+  d.onclick=async e=>{
+    if(e.target.closest('[data-persist]')){await storageAsk();d.close();browserCheck();
+      toast(S.persisted?'Your browser will keep this work.':'Your browser turned that down \u2014 keep saving backup folders.',5000);return;}
+    if(e.target===d||e.target.closest('[data-x]'))d.close();};
 }
 async function boot(){
-  storageProbe();renderStatic();renderHome();
+  storageProbe();storageRead();renderStatic();renderHome();
   if(PUBLIC){useCap('downloads').then(d=>S.downloads=d);return bootPublic();}
   const use=useCap;
   use('downloads').then(d=>S.downloads=d);
@@ -2718,7 +2735,7 @@ function dropLocalBlobs(p){if(!PUBLIC)return;for(const pg of p.pages||[]){for(co
 const blobToDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b);});
 const dataURLToBlob=async u=>(await fetch(u)).blob();
 async function refBlob(kind,x){try{if(x.asset)return await(await fetch('/_blob/'+x.asset)).blob();if(PUBLIC){const b=await IDB.get('blobs',x.id);if(b)return b;}const u=kind==='pdf'?S.localPdfs[x.id]:S.localImgs[x.id];return u?await(await fetch(u)).blob():null;}catch(_){return null;}}
-const BUILD='193 \u00b7 25 Nov 2026';
+const BUILD='195 \u00b7 29 Nov 2026';
 /* where this copy of Plotbook lives, so a backup can point someone back to it */
 const APP_URL=(()=>{
   if(!INCLAUDE){try{return location.origin+location.pathname;}catch(_){return '';}}

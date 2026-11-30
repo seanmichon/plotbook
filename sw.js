@@ -1,6 +1,6 @@
-/* Plotbook service worker — 193
+/* Plotbook service worker — 195
    Everything the app needs is cached on install, so it opens with no connection. */
-const V = 'plotbook-193';
+const V = 'plotbook-195';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png',
