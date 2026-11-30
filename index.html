@@ -2562,7 +2562,10 @@ function storageProbe(){
 function browserCheck(){
   const pr=S.probe||{write:false,persist:null},hosted=!INCLAUDE,dl=hosted||!!S.downloads;
   const row=(name,state,note)=>`<div class="bcrow"><b>${esc(name)}</b><span class="bcs ${state}">${state==='ok'?'Working':state==='bad'?'Blocked':'Not confirmed'}</span><em>${note}</em></div>`;
+  /* An installed app and a browser tab are separate stores, so say which one this is. */
+  let inst=false;try{inst=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;}catch(_){}
   const h=`<div class="dlg"><header><h2>Check this browser</h2><button class="ibtn" type="button" data-x aria-label="Close">${I('close')}</button></header><div class="body">
+    <p class="muted" style="font-size:12.5px;margin:0 0 14px;line-height:1.5"><b style="color:var(--text)">${inst?'This is the installed app.':'This is a browser tab.'}</b> ${inst?'Its projects are its own \u2014 work done here won\u2019t show up in a browser tab.':'Projects here are separate from the installed app, if you have one.'} To move a project across, save a backup folder and open it on the other side.</p>
     ${row('Saving your work here',pr.write?'ok':'bad',pr.write?'This browser is letting Plotbook write.':'This browser won\u2019t let Plotbook store anything. Nothing will survive closing the tab.')}
     ${row('Still here after a reload',pr.persist===true?'ok':pr.persist===false?'bad':'unk',
       pr.persist===true?'Work from an earlier visit was found, so it\u2019s sticking.'
@@ -2735,7 +2738,7 @@ function dropLocalBlobs(p){if(!PUBLIC)return;for(const pg of p.pages||[]){for(co
 const blobToDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b);});
 const dataURLToBlob=async u=>(await fetch(u)).blob();
 async function refBlob(kind,x){try{if(x.asset)return await(await fetch('/_blob/'+x.asset)).blob();if(PUBLIC){const b=await IDB.get('blobs',x.id);if(b)return b;}const u=kind==='pdf'?S.localPdfs[x.id]:S.localImgs[x.id];return u?await(await fetch(u)).blob():null;}catch(_){return null;}}
-const BUILD='195 \u00b7 29 Nov 2026';
+const BUILD='196 \u00b7 29 Nov 2026';
 /* where this copy of Plotbook lives, so a backup can point someone back to it */
 const APP_URL=(()=>{
   if(!INCLAUDE){try{return location.origin+location.pathname;}catch(_){return '';}}

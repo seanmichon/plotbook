@@ -36,9 +36,36 @@ There is no build step and no server code.
 
 ## Installing it as an app
 
-Once it's on an https address, a browser will offer to install it: **Add to Home Screen** on
-iOS and Android, or the install icon in Chrome's address bar on a desktop. It then opens
-full-screen with its own icon, and works offline.
+Once it's on an https address, it installs like a desktop or phone app:
+
+- **Chrome / Edge (Mac, Windows, Linux)** — an install icon appears at the right of the address
+  bar. It opens in its own window with its own icon in the dock or taskbar.
+- **Safari on macOS** — File ▸ Add to Dock.
+- **iPhone / iPad** — Share ▸ Add to Home Screen.
+- **Android** — the browser offers "Install app".
+
+Installed, it runs offline and looks like any other app.
+
+**Each install keeps its own projects.** A browser tab, a Safari dock app and a Chrome install
+are three separate stores, even though they point at the same address — macOS gives a dock web
+app its own container. Pick the one you'll work in and stay there. Moving a project across means
+`Export ▸ Save backup folder` on one side and `Open project file` on the other. The
+**Check this browser** panel says which one you're currently in.
+
+### Where projects are kept once it's installed
+
+On the computer's own disk, in the space the browser sets aside for this site — not in memory,
+not on a server, and not in anyone's account. Quitting, restarting or going offline doesn't
+touch it.
+
+What does erase it: clearing site data or browsing history for this site, deleting the browser
+profile, or uninstalling the app and choosing to remove its data. It also stays on that one
+device, so the same person on a laptop and an iPad has two separate sets of projects.
+
+Browsers are allowed to evict a site's data when a disk runs low. **Check this browser** on the
+home screen reports whether this site is marked persistent, and offers a button to ask for it.
+Installed apps are usually granted it. Either way, `Export ▸ Save backup folder` is what makes a
+project safe from all of this.
 
 ## Where projects are kept
 
